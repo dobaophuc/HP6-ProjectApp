@@ -6,12 +6,21 @@
 //
 
 import SwiftUI
+import UserNotifications // 1. Import framework
 
 @main
 struct HP6_ProjectApp: App {
+    
+    // 2. Thêm hàm init() để thực thi logic khi ứng dụng khởi chạy
+    init() {
+        // Gọi hàm yêu cầu quyền thông qua singleton NotificationManager.
+        NotificationManager.shared.requestAuthorization()
+    }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
     }
 }
+
