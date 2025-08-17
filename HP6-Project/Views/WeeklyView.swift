@@ -32,12 +32,16 @@ struct WeeklyView: View {
                 List {
                     // Dùng ForEach với $tasks để có thể binding từng task
                     ForEach($viewModel.tasks) { $task in
-                        HomeView(task: $task)
-                            .contentShape(Rectangle()) // Mở rộng vùng có thể nhấn
-                            .onTapGesture {
+                        HomeView(task: $task, onEdit: {
+                            // Đây là hành động sẽ được thực thi khi nút sửa
+                            // bên trong TaskRowView được nhấn.
+                            self.selectedTaskForEdit = task
+                        })
+                            //.contentShape(Rectangle()) // Mở rộng vùng có thể nhấn
+                            //.onTapGesture {
                                 // Khi nhấn vào một hàng, gán công việc đó cho state
-                                self.selectedTaskForEdit = task
-                            }
+                                //self.selectedTaskForEdit = task
+                            //}
                     }
                     .onDelete(perform: viewModel.deleteTask)
                 }

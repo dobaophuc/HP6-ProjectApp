@@ -9,8 +9,12 @@ import SwiftUI
 
 struct HomeView: View {
     // Binding để view có thể cập nhật trạng thái của Task từ view cha
-        @Binding var task: Task
-        
+    @Binding var task: Task
+    
+    // THUỘC TÍNH MỚI: Closure được gọi khi người dùng nhấn nút sửa.
+    // View cha (WeeklyView) sẽ quyết định hành động cụ thể là gì.
+    let onEdit: () -> Void
+    
         var body: some View {
             HStack(spacing: 15) {
                 // Checkbox để đánh dấu hoàn thành
@@ -50,6 +54,18 @@ struct HomeView: View {
                 }
                 
                 Spacer()
+                
+                // NÚT BẤM CHỈNH SỬA MỚI
+                Button(action: {
+                    // Khi nút được nhấn, gọi closure onEdit.
+                    onEdit()
+                }) {
+                    Image(systemName: "ellipsis.circle.fill")
+                        .font(.title2)
+                        .foregroundColor(.gray)
+                }
+                // Dùng BorderlessButtonStyle để nút không chiếm toàn bộ hàng trong List
+                .buttonStyle(BorderlessButtonStyle())
             }
             .padding(.vertical, 8)
         }
@@ -59,15 +75,15 @@ struct HomeView: View {
 struct TaskRowView_Previews: PreviewProvider {
     static var previews: some View {
             // Sử dụng .constant để tạo một binding tĩnh cho preview
-        HomeView(task: .constant(Task.sampleTasks[0]))
+        HomeView(task: .constant(Task.sampleTasks[0]), onEdit: {})
             .padding()
             .previewLayout(.sizeThatFits)
             
-        HomeView(task: .constant(Task.sampleTasks[2]))
+        HomeView(task: .constant(Task.sampleTasks[2]), onEdit: {})
             .padding()
             .previewLayout(.sizeThatFits)
     }
 }
 #Preview {
-    HomeView(task: .constant(Task.sampleTasks[0]))
+    HomeView(task: .constant(Task.sampleTasks[0]), onEdit: {})
 }
