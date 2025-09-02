@@ -14,10 +14,17 @@ class WeeklyViewModel: ObservableObject {
     // @Published sẽ tự động thông báo cho View mỗi khi giá trị thay đổi
     @Published var tasks: [Task] = []
     
-    // CÁC THUỘC TÍNH MỚI ĐỂ QUẢN LÝ CẢNH BÁO TRONG ỨNG DỤNG
+    // CÁC THUỘC TÍNH ĐỂ QUẢN LÝ CẢNH BÁO TRONG ỨNG DỤNG
     @Published var shouldShowTodayTasksAlert: Bool = false
-        private(set) var todayTasksAlertMessage: String = ""
+    private(set) var todayTasksAlertMessage: String = ""
     
+    // Cung cấp số lượng task cho badge trên View
+    @Published private(set) var todayTaskCount: Int = 0
+    
+    // Cung cấp danh sách các công việc của hôm nay
+    var todayTasks: [Task] {
+        tasks.filter { Calendar.current.isDateInToday($0.dueDate) && !$0.isCompleted }
+    }
     init() {
         // Khi ViewModel được khởi tạo, tải dữ liệu mẫu
         loadSampleTasks()
@@ -83,32 +90,31 @@ class WeeklyViewModel: ObservableObject {
     }
     
     func checkForTodayTasks() {
-        // Lấy lịch hiện tại của người dùng
-        let calendar = Calendar.current
-            
-        // Lọc ra danh sách các công việc đến hạn hôm nay VÀ chưa hoàn thành
-        let todayTasks = tasks.filter { task in
-            calendar.isDateInToday(task.dueDate) && !task.isCompleted
+        // Sử dụng thuộc tính tính toán mới để lấy danh sách
+        let tasksForToday = self.todayTasks
+        
+        // Cập nhật số lượng task cho badge
+        self.todayTaskCount = tasksForToday.count
+        
+        // Nếu không có công việc nào cho hôm nay, không làm gì cả
+        guard !tasksForToday.isEmpty else {
+            self.todayTasksAlertMessage = "" // Reset message nếu không có task
+            return
         }
             
-        // Nếu không có công việc nào cho hôm nay, không làm gì cả
-        guard !todayTasks.isEmpty else { return }
-            
         // Nếu có, định dạng chuỗi thông báo
-        var message = "Hôm nay bạn có \(todayTasks.count) công việc cần hoàn thành:"
-        for task in todayTasks {
+        var message = "Hôm nay bạn có \(tasksForToday.count) công việc cần hoàn thành:"
+        for task in tasksForToday {
             message += "\n- \(task.title)"
         }
             
         // Cập nhật các thuộc tính để View có thể sử dụng
         self.todayTasksAlertMessage = message
-        self.shouldShowTodayTasksAlert = true // Dòng này sẽ kích hoạt alert trong View
+        //self.shouldShowTodayTasksAlert = true // Dòng này sẽ kích hoạt alert trong View
     }
     
     private func loadSampleTasks() {
-        #if DEBUG
         self.tasks = Task.sampleTasks
-        #endif
     }
 }
 

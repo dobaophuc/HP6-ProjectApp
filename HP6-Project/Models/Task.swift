@@ -41,6 +41,7 @@ struct Task: Identifiable{
     }
     
 static var sampleTasks: [Task] = [
+    Task(id: UUID(), title: "Họp nhóm dự án hôm nay", isCompleted: false, dueDate: Date(), priority: .high, notes: "Bàn về roadmap Giai đoạn 2."),
     Task(id: UUID(), title: "Thiết kế giao diện Màn hình chính", isCompleted: true, dueDate: Date(), priority: .high, notes: "Sử dụng Figma.", notificationDate: Date().addingTimeInterval(35400)), //Thông báo trc 1 phút
     Task(id: UUID(),title: "Xây dựng Core Model cho Task", isCompleted: true, dueDate: Date().addingTimeInterval(-86400 * 1), priority: .high),
     Task(id: UUID(),title: "Họp nhóm dự án", isCompleted: false, dueDate: Date(), priority: .medium),

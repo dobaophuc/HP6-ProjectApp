@@ -33,31 +33,42 @@ struct WeeklyView: View {
                     // Dùng ForEach với $tasks để có thể binding từng task
                     ForEach($viewModel.tasks) { $task in
                         HomeView(task: $task, onEdit: {
-                            // Đây là hành động sẽ được thực thi khi nút sửa
-                            // bên trong TaskRowView được nhấn.
+                            // Đây là hành động sẽ được thực thi khi nút sửa bên trong TaskRowView được nhấn.
                             self.selectedTaskForEdit = task
                         })
-                            //.contentShape(Rectangle()) // Mở rộng vùng có thể nhấn
-                            //.onTapGesture {
-                                // Khi nhấn vào một hàng, gán công việc đó cho state
-                                //self.selectedTaskForEdit = task
-                            //}
                     }
                     .onDelete(perform: viewModel.deleteTask)
                 }
                 .listStyle(InsetGroupedListStyle())
             }
-            .navigationTitle("Tuần Của Tôi")
-            .navigationBarItems(
-                leading: EditButton(),
-                trailing: Button(action: {
-                    // Khi nhấn nút, đặt state thành true để mở sheet
-                    showingAddTaskView = true
-                }) {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.title2)
+            .navigationTitle("Công việc")
+            .navigationBarTitleDisplayMode(.inline) // Hiển thị tiêu đề nhỏ
+            // SỬ DỤNG .toolbar(...)
+            .toolbar {
+                // Item ở vị trí bên trái (leading)
+                ToolbarItem(placement: .automatic) {
+                    EditButton()
                 }
-            )
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(action: {
+                        showingAddTaskView = true
+                    }) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title2)
+                    }
+                }
+                            
+                // Item ở vị trí bên phải (trailing)
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    // Gọi NotificationButtonView với đầy đủ 2 tham số: count và action
+                    NotificationButtonView(count: viewModel.todayTaskCount) {
+                        // Đây là hành động sẽ xảy ra khi nút được nhấn
+                        if viewModel.todayTaskCount > 0 {
+                            viewModel.shouldShowTodayTasksAlert = true
+                        }
+                    }
+                }
+            }
             // Sheet để Thêm mới công việc
             .sheet(isPresented: $showingAddTaskView) {
                 // Truyền ViewModel vào AddTaskView
@@ -69,33 +80,30 @@ struct WeeklyView: View {
             .sheet(item: $selectedTaskForEdit) { task in
                 AddTaskView(viewModel: viewModel, taskToEdit: task)
                 
-                // 1. Gọi hàm kiểm tra khi View xuất hiện
-                    .onAppear {
-                        // Chạy hàm này một cách bất đồng bộ trên luồng chính
-                        // để tránh các vấn đề tiềm ẩn về cập nhật UI.
-                        DispatchQueue.main.async {
-                            viewModel.checkForTodayTasks()
-                        }
-                    }
+            // 1. Gọi hàm kiểm tra khi View xuất hiện
+            .onAppear {
+                // Khi view xuất hiện, chỉ cần chạy kiểm tra để cập nhật số lượng cho badge.
+                viewModel.checkForTodayTasks()
+            }
                 
-                // 2. Hiển thị Alert khi cờ `shouldShowTodayTasksAlert` được bật
-                    .alert(isPresented: $viewModel.shouldShowTodayTasksAlert) {
-                        Alert(
-                            title: Text("Công việc hôm nay"),
-                            message: Text(viewModel.todayTasksAlertMessage),
-                            dismissButton: .default(Text("OK"))
-                        )
-                    }
+            // 2. Hiển thị Alert khi cờ `shouldShowTodayTasksAlert` được bật
+            .alert(isPresented: $viewModel.shouldShowTodayTasksAlert) {
+                Alert(
+                    title: Text("Công việc hôm nay"),
+                    message: Text(viewModel.todayTasksAlertMessage),
+                    dismissButton: .default(Text("OK"))
+                    )
+                }
             }
         }
     }
 }
 
-    struct WeeklyView_Previews: PreviewProvider {
-        static var previews: some View {
-            WeeklyView()
-        }
+struct WeeklyView_Previews: PreviewProvider {
+    static var previews: some View {
+        WeeklyView()
     }
+}
 
 
 #Preview {
